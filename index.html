@@ -1,0 +1,760 @@
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeZone Pasto - Seguridad Ciudadana</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #dbeafe;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .mobile-frame {
+      width: 390px;
+      height: 844px;
+      background: #0f172a;
+      border-radius: 35px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      position: relative;
+      border: 10px solid #111827;
+    }
+
+    @media (max-width: 500px) {
+      .mobile-frame {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .bottom-nav {
+        width: 100% !important;
+      }
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: 90px;
+      animation: fade 0.3s ease;
+    }
+
+    .active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 18px;
+      margin-bottom: 15px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #1d4ed8;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .status {
+      text-align: center;
+      padding: 20px;
+      border-radius: 15px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .warning {
+      background: #eab308;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .quick-btn {
+      background: #1e40af;
+      padding: 20px;
+      text-align: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .quick-btn:hover {
+      transform: scale(1.03);
+      background: #2563eb;
+    }
+
+    .map {
+      width: 100%;
+      height: 350px;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-top: 15px;
+      border: 3px solid #2563eb;
+    }
+
+    #realMap {
+      width: 100%;
+      height: 100%;
+    }
+
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+    }
+
+    .message {
+      background: #334155;
+      color: white;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      animation: fade 0.3s ease;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 390px;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      color: #e2e8f0;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .active-nav {
+      color: #60a5fa;
+      transform: scale(1.05);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .stat-box {
+      background: #1e40af;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .login-logo {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #60a5fa;
+      margin-top: 40px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #94a3b8;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d4ed8;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 12px;
+      z-index: 9999;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      animation: fade 0.3s ease;
+    }
+
+    .splash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      color: white;
+    }
+
+    .splash h1 {
+      font-size: 36px;
+      margin-top: 20px;
+    }
+
+    .splash p {
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="mobile-frame">
+
+  <div class="splash" id="splashScreen">
+    <i class="fa-solid fa-shield-halved" style="font-size:70px;"></i>
+    <h1>SafeZone</h1>
+    <p>Seguridad inteligente para Pasto</p>
+  </div>
+
+  <div class="screen active" id="login">
+    <div class="container">
+      <div class="login-logo">
+        <i class="fa-solid fa-shield-halved"></i>
+        SafeZone
+      </div>
+
+      <p class="subtitle">Seguridad y comunicación para tu comunidad</p>
+
+      <div class="card">
+        <input type="email" placeholder="Correo electrónico">
+        <input type="password" placeholder="Contraseña">
+
+        <button class="btn" onclick="showScreen('home')">
+          Iniciar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="home">
+    <div class="header">
+      <h2>Inicio</h2>
+      <p>Estado actual de tu zona</p>
+    </div>
+
+    <div class="container">
+
+      <div class="status warning">
+        ⚠ Riesgo Moderado
+      </div>
+
+      <div class="card">
+        <h3>Recomendación</h3>
+        <p>Evita transitar por la Calle 5 después de las 8:00 PM.</p>
+      </div>
+
+      <div class="card">
+        <h3>Accesos rápidos del sistema</h3>
+
+        <div class="quick-actions">
+          <div class="quick-btn" onclick="showScreen('report')">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Reportar</p>
+          </div>
+
+          <div class="quick-btn" onclick="showScreen('map')">
+            <i class="fa-solid fa-map"></i>
+            <p>Mapa</p>
+          </div>
+
+          <div class="quick-btn" onclick="showScreen('chat')">
+            <i class="fa-solid fa-comments"></i>
+            <p>Chat</p>
+          </div>
+
+          <div class="quick-btn" onclick="showScreen('stats')">
+            <i class="fa-solid fa-chart-column"></i>
+            <p>Estadísticas</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Estado de métricas ISO/IEC 25010</h3>
+        <p>✅ Usabilidad: interfaz intuitiva y clara.</p>
+        <p>✅ Fiabilidad: reportes y datos consistentes.</p>
+        <p>✅ Seguridad: protección visual y control de acceso.</p>
+      </div>
+
+      <div class="card" id="activityCard">
+        <h3>Actividad reciente</h3>
+        <p>🚨 Actividad sospechosa reportada hace 10 minutos.</p>
+        <br>
+        <p>✅ Zona segura confirmada cerca del parque.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="report">
+    <div class="header">
+      <h2>Reportar Incidente</h2>
+    </div>
+
+    <div class="container">
+      <div class="card">
+
+        <label>Tipo de incidente</label>
+        <select>
+          <option>Robo</option>
+          <option>Persona sospechosa</option>
+          <option>Emergencia</option>
+          <option>Otro</option>
+        </select>
+
+        <textarea rows="5" id="incidentDescription" placeholder="Describe lo sucedido..."></textarea>
+
+        <input type="file">
+
+        <input type="text" value="Ubicación detectada automáticamente">
+
+        <button class="btn" onclick="sendAlert()">
+          Enviar alerta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="map">
+    <div class="header">
+      <h2>Mapa de Incidentes</h2>
+    </div>
+
+    <div class="container">
+
+      <div class="card">
+        <p>🔴 Alto riesgo</p>
+        <p>🟠 Riesgo moderado</p>
+        <p>🟢 Zona segura</p>
+      </div>
+
+      <div class="map">
+        <div id="realMap"></div>
+      </div>
+
+      <div class="card">
+        <h3>Gestión interactiva de seguridad</h3>
+
+        <select id="riskSelector">
+          <option value="red">🔴 Alto riesgo</option>
+          <option value="orange">🟠 Riesgo moderado</option>
+          <option value="green">🟢 Zona segura</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="generateSafeRoute()">
+        Generar ruta segura
+      </button>
+    </div>
+  </div>
+
+  <div class="screen" id="chat">
+    <div class="header">
+      <h2>Chat Vecinal</h2>
+    </div>
+
+    <div class="container">
+      <div class="chat-box" id="chatMessages">
+
+        <div class="message">
+          ⚠ Se vio una persona sospechosa en la Calle 5.
+        </div>
+
+      </div>
+
+      <input type="text" id="chatInput" placeholder="Escribe un mensaje...">
+
+      <button class="btn" onclick="sendMessage()">
+        Enviar mensaje
+      </button>
+    </div>
+  </div>
+
+  <div class="screen" id="stats">
+    <div class="header">
+      <h2>Estadísticas</h2>
+    </div>
+
+    <div class="container">
+
+      <div class="stats">
+
+        <div class="stat-box">
+          <h2 id="incidentCounter">52</h2>
+          <p>Incidentes</p>
+        </div>
+
+        <div class="stat-box">
+          <h2>38</h2>
+          <p>Resueltos</p>
+        </div>
+
+        <div class="stat-box">
+          <h2>80%</h2>
+          <p>Participación</p>
+        </div>
+
+        <div class="stat-box">
+          <h2>12m</h2>
+          <p>Respuesta</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="profile">
+    <div class="header">
+      <h2>Perfil</h2>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <h3>Nicolás Núñez</h3>
+        <p>ID Usuario: 1024</p>
+        <p>Correo: usuario@email.com</p>
+      </div>
+
+      <button class="btn" onclick="showScreen('login')">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active-nav" onclick="showScreen('home')">
+      <i class="fa-solid fa-house"></i>
+      <p>Inicio</p>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('map')">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <p>Mapa</p>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('report')">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <p>Reporte</p>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('stats')">
+      <i class="fa-solid fa-chart-line"></i>
+      <p>Stats</p>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('profile')">
+      <i class="fa-solid fa-user"></i>
+      <p>Perfil</p>
+    </div>
+  </div>
+
+  <script>
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+
+      toast.className = 'toast';
+      toast.innerText = message;
+
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 2500);
+    }
+
+    function showScreen(screenId) {
+
+      const screens = document.querySelectorAll('.screen');
+
+      screens.forEach(screen => {
+        screen.classList.remove('active');
+      });
+
+      document.getElementById(screenId).classList.add('active');
+
+      const navItems = document.querySelectorAll('.nav-item');
+
+      navItems.forEach(item => {
+        item.classList.remove('active-nav');
+      });
+
+      if(screenId === 'home') navItems[0].classList.add('active-nav');
+      if(screenId === 'map') navItems[1].classList.add('active-nav');
+      if(screenId === 'report') navItems[2].classList.add('active-nav');
+      if(screenId === 'stats') navItems[3].classList.add('active-nav');
+      if(screenId === 'profile') navItems[4].classList.add('active-nav');
+    }
+
+    function sendAlert() {
+
+      const description = document.getElementById('incidentDescription').value;
+
+      if(description.trim() === '') {
+        showToast('⚠ Debes escribir una descripción');
+        return;
+      }
+
+      showToast('🚨 Alerta enviada correctamente');
+
+      const activitySection = document.getElementById('activityCard');
+
+      activitySection.innerHTML = `
+        <h3>Actividad reciente</h3>
+        <p>🚨 Nuevo incidente reportado hace unos segundos.</p>
+        <br>
+        <p>📍 Ubicación registrada en el mapa de Pasto.</p>
+        <br>
+        <p>✅ Notificación enviada a usuarios cercanos.</p>
+      `;
+
+      const counter = document.getElementById('incidentCounter');
+
+      counter.innerText = parseInt(counter.innerText) + 1;
+
+      showToast('📂 Incidente almacenado en tabla INCIDENTES');
+
+      showScreen('map');
+    }
+
+    function generateSafeRoute() {
+      showToast('🛡 Ruta segura generada');
+    }
+
+    function sendMessage() {
+
+      const input = document.getElementById('chatInput');
+      const chat = document.getElementById('chatMessages');
+
+      if(input.value.trim() !== '') {
+
+        const messageText = input.value;
+
+        const message = document.createElement('div');
+        message.className = 'message';
+
+        const time = new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        message.innerHTML = `
+          👤 ${messageText}
+          <br>
+          <small style="color:#cbd5e1;">${time}</small>
+        `;
+
+        chat.appendChild(message);
+
+        const savedMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+
+        savedMessages.push(message.innerHTML);
+
+        localStorage.setItem('chatMessages', JSON.stringify(savedMessages));
+
+        input.value = '';
+
+        chat.scrollTop = chat.scrollHeight;
+
+        showToast('✅ Mensaje enviado');
+      }
+    }
+
+    const map = L.map('realMap').setView([1.2136, -77.2811], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'OpenStreetMap'
+    }).addTo(map);
+
+    L.circle([1.2136, -77.2811], {
+      color: 'red',
+      fillColor: '#f03',
+      fillOpacity: 0.5,
+      radius: 500
+    }).addTo(map).bindPopup('⚠ Zona de alto riesgo');
+
+    L.circle([1.2236, -77.2711], {
+      color: 'orange',
+      fillColor: 'orange',
+      fillOpacity: 0.4,
+      radius: 400
+    }).addTo(map).bindPopup('⚠ Riesgo moderado');
+
+    L.circle([1.2036, -77.2911], {
+      color: 'green',
+      fillColor: 'green',
+      fillOpacity: 0.3,
+      radius: 350
+    }).addTo(map).bindPopup('✅ Zona segura');
+
+    L.marker([1.2136, -77.2811])
+      .addTo(map)
+      .bindPopup('🚨 Incidente reportado en Pasto')
+      .openPopup();
+
+    map.on('click', function(e) {
+
+      const selectedRisk = document.getElementById('riskSelector').value;
+
+      let color = 'green';
+      let message = '✅ Zona segura registrada';
+
+      if(selectedRisk === 'red') {
+        color = 'red';
+        message = '🚨 Zona de alto riesgo registrada';
+      }
+
+      if(selectedRisk === 'orange') {
+        color = 'orange';
+        message = '⚠ Zona de riesgo moderado registrada';
+      }
+
+      const zone = L.circle([e.latlng.lat, e.latlng.lng], {
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.4,
+        radius: 250
+      }).addTo(map);
+
+      zone.bindPopup(message).openPopup();
+
+      showToast('📍 Zona agregada correctamente');
+    });
+
+    window.onload = () => {
+
+      setTimeout(() => {
+        document.getElementById('splashScreen').style.display = 'none';
+      }, 2000);
+
+      const savedMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+
+      const chat = document.getElementById('chatMessages');
+
+      savedMessages.forEach(msg => {
+        const div = document.createElement('div');
+
+        div.className = 'message';
+        div.innerHTML = msg;
+
+        chat.appendChild(div);
+      });
+
+      if(navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(() => {
+          showToast('📍 Ubicación detectada correctamente');
+        });
+      }
+
+      setInterval(() => {
+
+        const notifications = [
+          '🚨 Nueva alerta cerca del centro',
+          '⚠ Riesgo moderado detectado',
+          '✅ Zona segura actualizada',
+          '🚔 Patrulla reportada en la zona'
+        ];
+
+        const random = Math.floor(Math.random() * notifications.length);
+
+        showToast(notifications[random]);
+
+      }, 25000);
+    }
+
+  </script>
+
+</div>
+</body>
+</html>
+```
+
